@@ -14,7 +14,152 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      ingestion_runs: {
+        Row: {
+          error_message: string | null
+          finished_at: string | null
+          id: string
+          schedules_upserted: number
+          source: string
+          started_at: string
+          status: string
+          vendors_upserted: number
+        }
+        Insert: {
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          schedules_upserted?: number
+          source: string
+          started_at?: string
+          status: string
+          vendors_upserted?: number
+        }
+        Update: {
+          error_message?: string | null
+          finished_at?: string | null
+          id?: string
+          schedules_upserted?: number
+          source?: string
+          started_at?: string
+          status?: string
+          vendors_upserted?: number
+        }
+        Relationships: []
+      }
+      vendor_schedules: {
+        Row: {
+          address: string | null
+          close_time: string | null
+          confidence: Database["public"]["Enums"]["data_confidence"]
+          created_at: string
+          date: string
+          id: string
+          latitude: number | null
+          location_name: string | null
+          longitude: number | null
+          open_time: string | null
+          retrieved_at: string
+          source: string
+          source_url: string | null
+          updated_at: string
+          vendor_id: string
+        }
+        Insert: {
+          address?: string | null
+          close_time?: string | null
+          confidence?: Database["public"]["Enums"]["data_confidence"]
+          created_at?: string
+          date: string
+          id?: string
+          latitude?: number | null
+          location_name?: string | null
+          longitude?: number | null
+          open_time?: string | null
+          retrieved_at?: string
+          source: string
+          source_url?: string | null
+          updated_at?: string
+          vendor_id: string
+        }
+        Update: {
+          address?: string | null
+          close_time?: string | null
+          confidence?: Database["public"]["Enums"]["data_confidence"]
+          created_at?: string
+          date?: string
+          id?: string
+          latitude?: number | null
+          location_name?: string | null
+          longitude?: number | null
+          open_time?: string | null
+          retrieved_at?: string
+          source?: string
+          source_url?: string | null
+          updated_at?: string
+          vendor_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vendor_schedules_vendor_id_fkey"
+            columns: ["vendor_id"]
+            isOneToOne: false
+            referencedRelation: "vendors"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      vendors: {
+        Row: {
+          active: boolean
+          created_at: string
+          cuisine: string | null
+          description: string | null
+          id: string
+          image_url: string | null
+          last_verified: string
+          name: string
+          phone: string | null
+          slug: string
+          source: string
+          source_url: string | null
+          updated_at: string
+          website: string | null
+        }
+        Insert: {
+          active?: boolean
+          created_at?: string
+          cuisine?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          last_verified?: string
+          name: string
+          phone?: string | null
+          slug: string
+          source: string
+          source_url?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          cuisine?: string | null
+          description?: string | null
+          id?: string
+          image_url?: string | null
+          last_verified?: string
+          name?: string
+          phone?: string | null
+          slug?: string
+          source?: string
+          source_url?: string | null
+          updated_at?: string
+          website?: string | null
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -23,7 +168,7 @@ export type Database = {
       [_ in never]: never
     }
     Enums: {
-      [_ in never]: never
+      data_confidence: "CONFIRMED" | "PUBLISHED" | "ESTIMATED" | "UNKNOWN"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -150,6 +295,8 @@ export type CompositeTypes<
 
 export const Constants = {
   public: {
-    Enums: {},
+    Enums: {
+      data_confidence: ["CONFIRMED", "PUBLISHED", "ESTIMATED", "UNKNOWN"],
+    },
   },
 } as const
