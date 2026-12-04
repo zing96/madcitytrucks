@@ -1,24 +1,17 @@
 import { createFileRoute } from "@tanstack/react-router";
-
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
+import { TruckScreen, FeedError, FeedNotFound, pageHead } from '@/components/truck-ui';
+import { truckFeedQuery } from '@/lib/queries';
+import { validateTruckSearch } from '@/lib/truck-filters';
 export const Route = createFileRoute("/")({
+  validateSearch: validateTruckSearch,
+  loader: ({ context }) => context.queryClient.ensureQueryData(truckFeedQuery),
+  head: () => pageHead('Open now', 'Find Madison food trucks open now, published serving hours, locations, and opening-soon stops.'),
+  errorComponent: FeedError,
+  notFoundComponent: FeedNotFound,
   component: Index,
 });
-
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
 function Index() {
-  return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
-    </div>
-  );
+  const search = Route.useSearch();
+  const navigate = Route.useNavigate();
+  return <TruckScreen screen="now" search={search} onSearch={next => { void navigate({ search: next, replace: true }); }} />;
 }

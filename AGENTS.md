@@ -8,3 +8,7 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+
+- Public truck screens share a Query-backed feed and URL-validated search filters so navigation and refresh preserve shareable state.
+- Keep geolocation and Madison-time updates in the shared client-effect provider to avoid hydration mismatches.
+- Load the Leaflet map lazily behind ClientOnly; keep truck data and filtering browser-safe so SSR never evaluates the map SDK.

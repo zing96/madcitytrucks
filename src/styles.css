@@ -107,7 +107,7 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    letter-spacing: -0.02em;
+    letter-spacing: 0;
   }
 }
 
@@ -126,3 +126,25 @@
     background: color-mix(in oklab, var(--color-card) 80%, transparent);
   }
 }
+
+.truck-marker { stroke: var(--card); stroke-width: 3; fill-opacity: 1; }
+.truck-marker-open { fill: var(--open); }
+.truck-marker-soon { fill: var(--soon); }
+.truck-marker-other { fill: var(--closed); }
+.user-location-marker { fill: var(--primary); stroke: var(--card); stroke-width: 3; fill-opacity: 1; }
+.leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--card); color: var(--foreground); }
+.leaflet-popup-content-wrapper { border-radius: 8px; box-shadow: var(--shadow-float); }
+.leaflet-popup-content a { color: var(--primary-foreground); }
+.leaflet-control-zoom a { background: var(--card); color: var(--foreground); }
+.map-shell:fullscreen { height: 100dvh; max-width: none; }
+@media (prefers-reduced-motion: reduce) { .animate-spin { animation: none; } }
+
+/* The map stays within reach even on a short phone viewport. */
+main:has([aria-label="Madison food truck map"]) > .map-heading { padding-top: 12px; }
+main:has([aria-label="Madison food truck map"]) h1 { font-size: 24px; line-height: 1.2; }
+main:has([aria-label="Madison food truck map"]) h1 + button { height: 28px; }
+main:has([aria-label="Madison food truck map"]) > .map-heading > div:first-child,
+main:has([aria-label="Madison food truck map"]) > .map-heading > p,
+main:has([aria-label="Madison food truck map"]) > .map-heading > .border-y { display: none; }
+main:has([aria-label="Madison food truck map"]) .relative.mt-5 { margin-top: 12px; }
+main:has([aria-label="Madison food truck map"]) .my-4 { margin-top: 8px; margin-bottom: 8px; }
