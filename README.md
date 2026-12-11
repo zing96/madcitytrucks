@@ -1,26 +1,27 @@
-# Madcitytrucks
+# Mad City Trucks
 
-Implement exactly the screenshot and nothing else
+A food-truck discovery app for Madison, Wisconsin, built to answer one question: what is actually open right now?
 
-This project was built with [Lovable](https://lovable.dev).
+## Status: paused
 
-**Live app**: https://madcitytrucks.lovable.app
+The app depends on a Supabase database that is currently unreachable (it returns HTTP 530), so the live site shows no listings. It is not linked from the portfolio for that reason. The remaining roadmap item, verifying populated listings against real data, is blocked by the same problem.
 
-## Build with Lovable
+## What is built
 
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/c7597414-4c63-4ed2-96dd-394fbc464e80).
+- Now and Today listings with search, cuisine filters, and status filters.
+- A map view with status filters and location support.
+- Data confidence labels (confirmed, published, estimated, unknown), so the app never guesses hours or locations.
+- Filter logic covered by tests in `tests/`.
 
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+## Stack
 
-## Development
+TanStack Start, React 19, TypeScript, Tailwind CSS, and Supabase.
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+## Run locally
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
+npm install
 npm run dev
 ```
+
+A working Supabase project is required.
