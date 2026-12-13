@@ -81,6 +81,8 @@ export type TruckFeed = {
   today: TruckEntry[];
   all: TruckEntry[];
   refreshedAt: string | null;
+  rosterRefreshedAt: string | null;
+  unavailable?: boolean;
   madisonDate: string;
 };
 
@@ -146,6 +148,7 @@ export const getTruckFeed = createServerFn({ method: "GET" }).handler(
         null,
       ) ?? null;
 
-    return { today, all, refreshedAt, madisonDate: date };
+    const rosterRefreshedAt = vendors.reduce<string | null>((acc, vendor) => acc === null || vendor.last_verified > acc ? vendor.last_verified : acc, null);
+    return { today, all, refreshedAt, rosterRefreshedAt, madisonDate: date };
   },
 );

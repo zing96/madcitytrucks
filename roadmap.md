@@ -2,4 +2,7 @@
 - [x] Build Now and Today listings with search, cuisine/status filters, sources, and directions.
 - [x] Build the interactive Map with status filters and location support.
 - [x] Verify filter tests, navigation, search URLs, map tiles, and mobile/desktop layouts.
-- [ ] Verify populated listings and marker details against real data — blocked by the database returning a connection error (HTTP 530).
+- [x] Import the verified City roster and check populated listings.
+- [x] Add and verify authenticated daily source refreshes and ingestion integrity tests.
+- [ ] Publish the new ingestion endpoint so the registered daily job can reach it.
+- [ ] Verify marker details when a public source provides dated stops with coordinates; never infer cart assignments from zones.

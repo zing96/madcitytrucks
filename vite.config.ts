@@ -1,5 +1,4 @@
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
-import netlify from "@netlify/vite-plugin-tanstack-start";
 
 export default defineConfig({
   // Replace Lovable's default Cloudflare Nitro target with Netlify's adapter.
@@ -8,6 +7,6 @@ export default defineConfig({
     server: { entry: "server" },
   },
   vite: {
-    plugins: [netlify()],
+    plugins: process.env['NETLIFY'] ? [(await import('@netlify/vite-plugin-tanstack-start')).default()] : [],
   },
 });

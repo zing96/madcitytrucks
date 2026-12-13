@@ -12,3 +12,5 @@
 - Public truck screens share a Query-backed feed and URL-validated search filters so navigation and refresh preserve shareable state.
 - Keep geolocation and Madison-time updates in the shared client-effect provider to avoid hydration mismatches.
 - Load the Leaflet map lazily behind ClientOnly; keep truck data and filtering browser-safe so SSR never evaluates the map SDK.
+- Keep ingestion in server-only source adapters behind managed cron authentication; roster eligibility never creates hours or coordinates.
+- Load the Netlify adapter only in Netlify's environment so the Lovable preview does not execute incompatible adapter initialization.
