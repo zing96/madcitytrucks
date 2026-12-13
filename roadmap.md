@@ -6,3 +6,5 @@
 - [x] Add and verify authenticated daily source refreshes and ingestion integrity tests.
 - [ ] Publish the new ingestion endpoint so the registered daily job can reach it.
 - [ ] Verify marker details when a public source provides dated stops with coordinates; never infer cart assignments from zones.
+- [x] Add isolated fictional schedules and a test-mode toggle across Now, Today, and Map.
+- [ ] Verify test-mode status rules, navigation, refresh, and switching back to live data.

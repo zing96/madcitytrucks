@@ -14,3 +14,5 @@
 - Load the Leaflet map lazily behind ClientOnly; keep truck data and filtering browser-safe so SSR never evaluates the map SDK.
 - Keep ingestion in server-only source adapters behind managed cron authentication; roster eligibility never creates hours or coordinates.
 - Load the Netlify adapter only in Netlify's environment so the Lovable preview does not execute incompatible adapter initialization.
+
+- Keep fictional test schedules in a browser-safe fixture module, opt-in via validated URL state; override the shared clock only within test screens and never persist fixtures to public tables.

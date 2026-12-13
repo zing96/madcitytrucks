@@ -30,3 +30,8 @@ export function useTruckLocation() {
   if (!value) throw new Error('TruckLocationProvider is required');
   return value;
 }
+
+export function TruckTestClock({ now, children }: { now: ReturnType<typeof madisonNow>; children: ReactNode }) {
+  const location = useTruckLocation();
+  return <LocationContext.Provider value={{ ...location, now }}>{children}</LocationContext.Provider>;
+}

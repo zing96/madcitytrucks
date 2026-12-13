@@ -116,6 +116,7 @@ export function statusLine(entry: TruckEntry, status: TruckStatus): string {
 
 /** Plain-language freshness note, never stated as certainty. */
 export function freshnessLine(entry: TruckEntry): string {
+  if (entry.source === 'TEST DATA') return 'TEST DATA · Fictional schedule, not a verified stop';
   switch (entry.confidence) {
     case "CONFIRMED":
       return "Confirmed by multiple public sources";

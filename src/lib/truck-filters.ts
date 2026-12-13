@@ -1,8 +1,9 @@
 import { computeStatus, statusRank, toMinutes, type TruckEntry } from './madison';
 
-export type TruckSearch = { q?: string; cuisine?: string; status?: string };
+export type TruckSearch = { q?: string; cuisine?: string; status?: string; test?: boolean };
 export function validateTruckSearch(search: Record<string, unknown>): TruckSearch {
   return {
+    ...(search['test'] === true || search['test'] === 'true' ? { test: true } : {}),
     ...(typeof search['q'] === 'string' ? { q: search['q'] } : {}),
     ...(typeof search['cuisine'] === 'string' ? { cuisine: search['cuisine'] } : {}),
     ...(typeof search['status'] === 'string' ? { status: search['status'] } : {}),
