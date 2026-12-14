@@ -13,6 +13,7 @@
 - Keep geolocation and Madison-time updates in the shared client-effect provider to avoid hydration mismatches.
 - Load the Leaflet map lazily behind ClientOnly; keep truck data and filtering browser-safe so SSR never evaluates the map SDK.
 - Keep ingestion in server-only source adapters behind managed cron authentication; roster eligibility never creates hours or coordinates.
+- Parse Madison Food Trucks stops from explicit epoch dates and complete published hours, deduplicating display rows and matching vendors by normalized name; never derive dates from relative labels.
 - Load the Netlify adapter only in Netlify's environment so the Lovable preview does not execute incompatible adapter initialization.
 
 - Keep fictional test schedules in a browser-safe fixture module, opt-in via validated URL state; override the shared clock only within test screens and never persist fixtures to public tables.

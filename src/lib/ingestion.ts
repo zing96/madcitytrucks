@@ -1,5 +1,51 @@
 import { load } from 'cheerio';
 import { z } from 'zod';
+import { madisonNow } from './madison';
+
+export const MADISON_TRUCKS_URL = 'https://www.madisonfoodtrucks.com/';
+
+function publishedTime(value: string) {
+  const match = /^(\d{1,2})(?::(\d{2}))?\s*(am|pm)$/i.exec(value.trim());
+  if (!match) return null;
+  const hour = Number(match[1]), minute = Number(match[2] ?? 0);
+  if (hour < 1 || hour > 12 || minute > 59) return null;
+  const minutes = (hour % 12 + (match[3]?.toLowerCase() === 'pm' ? 12 : 0)) * 60 + minute;
+  return { minutes, time: `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minute).padStart(2, '0')}:00` };
+}
+
+/** Use explicit epoch dates, never relative labels or recurring weekday assumptions. */
+export function parseMadisonTruckSchedules(html: string, now = new Date()) {
+  const $ = load(html);
+  const rows = $('.eve_row');
+  if (!rows.length && !html.includes('whats_open')) throw new Error('Madison Food Trucks format changed; previous schedules retained');
+  const results = [];
+  const seen = new Set<string>();
+  const today = madisonNow(now).date;
+  for (const element of rows.toArray().slice(0, 500)) {
+    const row = $(element);
+    const text = (selector: string) => row.find(selector).text().replace(/\s+/g, ' ').trim();
+    const epoch = row.attr('st') ?? '';
+    if (!/^\d{10}$/.test(epoch)) continue;
+    const local = madisonNow(new Date(Number(epoch) * 1000));
+    const times = text('.eve_time').split(/[-–—]/);
+    const open = publishedTime(times[0] ?? ''), close = publishedTime(times[1] ?? '');
+    if (!open || !close || times.length !== 2 || close.minutes <= open.minutes || local.minutes !== open.minutes || local.date < today) continue;
+    const name = text('.eve_name');
+    const city = text('.eve_st2');
+    const locationName = text('.eve_addy');
+    if (!name || name.length > 160 || !/^Madison,\s*WI\b/i.test(city) || !locationName) continue;
+    const member = new URL(row.find('.eve_name a').attr('href') ?? '/', MADISON_TRUCKS_URL);
+    if (member.origin !== new URL(MADISON_TRUCKS_URL).origin || !member.pathname.startsWith('/member/')) continue;
+    const lat = Number(row.attr('lat')), lng = Number(row.attr('lng'));
+    const coordinates = row.attr('lat') && row.attr('lng') && Number.isFinite(lat) && Number.isFinite(lng) && lat >= 42.95 && lat <= 43.2 && lng >= -89.65 && lng <= -89.2;
+    const slug = vendorSlug(name);
+    const key = `${slug}|${local.date}|${open.time}|${locationName}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    results.push({ name, slug, cuisine: text('.eve_cuis') || null, memberUrl: member.href, date: local.date, openTime: open.time, closeTime: close.time, locationName, address: [text('.eve_st1'), city].filter(Boolean).join(', '), latitude: coordinates ? lat : null, longitude: coordinates ? lng : null });
+  }
+  return results;
+}
 
 export const CITY_ROSTER_URL = 'https://www.cityofmadison.com/news/2026-11-12/annual-food-cart-review-results-finalized';
 export const ingestBody = z.object({ kind: z.literal('daily') }).strict();
