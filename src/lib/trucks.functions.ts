@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
+import { z } from 'zod';
+import { validScheduleDate } from './truck-filters';
 
 import { madisonNow, type Confidence, type TruckEntry } from "./madison";
 
@@ -87,10 +89,10 @@ export type TruckFeed = {
 };
 
 /** Public, read-only feed of Madison trucks: today's schedule plus last-known info. */
-export const getTruckFeed = createServerFn({ method: "GET" }).handler(
-  async (): Promise<TruckFeed> => {
+export const getTruckFeed = createServerFn({ method: "GET" }).inputValidator(z.object({ date: z.string().refine(validScheduleDate).optional() }).optional()).handler(
+  async ({ data }): Promise<TruckFeed> => {
     const supabase = publicClient();
-    const { date } = madisonNow();
+    const date = data?.date ?? madisonNow().date;
     const windowStart = new Date(`${date}T00:00:00Z`);
     windowStart.setUTCDate(windowStart.getUTCDate() - 45);
     const since = windowStart.toISOString().slice(0, 10);
@@ -108,7 +110,7 @@ export const getTruckFeed = createServerFn({ method: "GET" }).handler(
         .select(
           "id,vendor_id,date,open_time,close_time,location_name,address,latitude,longitude,source,source_url,retrieved_at,confidence",
         )
-        .gte("date", since)
+        .gte("date", data?.date ? date : since)
         .lte("date", date)
         .order("date", { ascending: false }),
     ]);

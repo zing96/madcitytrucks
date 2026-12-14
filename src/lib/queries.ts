@@ -2,11 +2,11 @@ import { queryOptions } from "@tanstack/react-query";
 
 import { getTruckFeed } from "./trucks.functions";
 
-export const truckFeedQuery = queryOptions({
-  queryKey: ["truck-feed"],
+export const truckFeedForDate = (date?: string) => queryOptions({
+  queryKey: ["truck-feed", date ?? 'today'],
   queryFn: async () => {
     try {
-      return { ...await getTruckFeed(), unavailable: false };
+      return { ...await getTruckFeed({ data: date ? { date } : {} }), unavailable: false };
     } catch {
       // A connection failure is not an empty published schedule. Expose it to
       // the screens while keeping navigation and the map available for retry.
@@ -15,3 +15,4 @@ export const truckFeedQuery = queryOptions({
   },
   staleTime: 60_000,
 });
+export const truckFeedQuery = truckFeedForDate();

@@ -1,10 +1,24 @@
 import { describe, test, expect } from 'bun:test';
-import { filterTrucks, validateTruckSearch } from '../src/lib/truck-filters';
+import { filterTrucks, validateTruckSearch, trucksForDay, shiftScheduleDate } from '../src/lib/truck-filters';
 import { computeStatus, madisonNow } from '../src/lib/madison';
 
 const ref = { date: '2026-12-03', minutes: 720 };
 const entry = { vendorId: 'test', name: 'Test Tacos', cuisine: 'Mexican', locationName: 'Capitol Square', address: null, date: ref.date, openTime: '11:00:00', closeTime: '14:00:00', confidence: 'PUBLISHED' };
 describe('published Madison truck listings', () => {
+  test('daily browsing includes every truck and all stops, even closed ones', () => {
+    const unscheduled = { ...entry, vendorId: 'other', date: '2026-12-02' };
+    const evening = { ...entry, openTime: '17:00:00', closeTime: '19:00:00' };
+    const result = trucksForDay([entry, unscheduled], [entry, evening], ref.date);
+    expect(result).toHaveLength(3);
+    expect(result[2]).toMatchObject({ vendorId: 'other', date: null, openTime: null, locationName: null, confidence: 'UNKNOWN' });
+    expect(filterTrucks(result, {}, { ...ref, minutes: 1200 })).toHaveLength(3);
+  });
+  test('selected dates never reuse another day’s schedule', () => {
+    expect(trucksForDay([entry], [entry], '2026-12-04')[0]).toMatchObject({ date: null, closeTime: null });
+    expect(validateTruckSearch({ date: '2026-12-15' })).toEqual({ date: '2026-12-15' });
+    expect(validateTruckSearch({ date: '2026-02-30' })).toEqual({});
+    expect(shiftScheduleDate('2026-12-31', 1)).toBe('2027-01-01');
+  });
   test('only today’s published hours produce an open status', () => {
     expect(computeStatus(entry, ref)).toBe('OPEN');
     expect(computeStatus({ ...entry, date: '2026-12-02' }, ref)).toBe('UNKNOWN');

@@ -1,8 +1,23 @@
 import { computeStatus, statusRank, toMinutes, type TruckEntry } from './madison';
 
-export type TruckSearch = { q?: string; cuisine?: string; status?: string; test?: boolean };
+export type TruckSearch = { q?: string; cuisine?: string; status?: string; test?: boolean; date?: string };
+export function validScheduleDate(value: unknown): value is string {
+  return typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) && Number.isFinite(Date.parse(value)) && new Date(value).toISOString().slice(0, 10) === value;
+}
+export function shiftScheduleDate(date: string, days: number) {
+  const value = new Date(`${date}T12:00:00Z`);
+  value.setUTCDate(value.getUTCDate() + days);
+  return value.toISOString().slice(0, 10);
+}
+/** Every known truck appears; only this day's stops supply operating details. */
+export function trucksForDay(all: TruckEntry[], schedules: TruckEntry[], date: string) {
+  const stops = schedules.filter(entry => entry.date === date);
+  const scheduled = new Set(stops.map(entry => entry.vendorId));
+  return [...stops, ...all.filter(entry => !scheduled.has(entry.vendorId)).map(entry => ({ ...entry, scheduleId: null, date: null, openTime: null, closeTime: null, locationName: null, address: null, latitude: null, longitude: null, source: null, sourceUrl: null, retrievedAt: null, confidence: 'UNKNOWN' as const }))];
+}
 export function validateTruckSearch(search: Record<string, unknown>): TruckSearch {
   return {
+    ...(validScheduleDate(search['date']) ? { date: search['date'] } : {}),
     ...(search['test'] === true || search['test'] === 'true' ? { test: true } : {}),
     ...(typeof search['q'] === 'string' ? { q: search['q'] } : {}),
     ...(typeof search['cuisine'] === 'string' ? { cuisine: search['cuisine'] } : {}),
