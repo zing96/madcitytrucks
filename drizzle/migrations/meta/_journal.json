@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797385757412,
+      "tag": "0000_remove_directory_imports_add_google_place_id",
+      "breakpoints": true
+    }
+  ]
+}

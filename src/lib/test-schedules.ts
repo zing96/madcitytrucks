@@ -13,7 +13,7 @@ export function testScheduleFeed(date: string) {
   const all: TruckEntry[] = fixtures.map((fixture, index) => ({
     ...fixture, name: `${fixture.name} (TEST)`, address: `${fixture.address}, Madison, WI`,
     vendorId: `test-vendor-${index}`, slug: `test-truck-${index}`, scheduleId: `test-schedule-${index}`,
-    description: 'Fictional truck and stop for testing only.', website: null, imageUrl: null,
+    description: 'Fictional truck and stop for testing only.', website: null, imageUrl: null, googlePlaceId: null,
     vendorSource: 'TEST DATA', vendorSourceUrl: null, lastVerified: `${date}T18:00:00Z`,
     date, source: 'TEST DATA', sourceUrl: null, retrievedAt: null, confidence: 'PUBLISHED',
   }));

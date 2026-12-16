@@ -1,5 +1,6 @@
 import { Link, useRouter } from '@tanstack/react-router';
-import { useSuspenseQuery } from '@tanstack/react-query';
+import { useMutation, useSuspenseQuery } from '@tanstack/react-query';
+import { useServerFn } from '@tanstack/react-start';
 import { lazy, Suspense, useEffect } from 'react';
 import { ClientOnly } from '@tanstack/react-router';
 import { ArrowRight, CalendarDays, Clock3, Compass, ExternalLink, LocateFixed, Map, MapPin, Navigation, Radio, RefreshCw, Search, SlidersHorizontal, Truck, X } from 'lucide-react';
@@ -11,6 +12,8 @@ import { truckFeedForDate } from '@/lib/queries';
 import { computeStatus, directionsUrl, formatTime, freshnessLine, haversineMiles, STATUS_LABEL, statusLine, type TruckEntry, type TruckStatus } from '@/lib/madison';
 import { filterTrucks, trucksForDay, shiftScheduleDate, type TruckSearch } from '@/lib/truck-filters';
 import { TruckTestClock, useTruckLocation } from './truck-location';
+import { getTruckLiveStatus, prepareTruckLiveStatus } from '@/lib/trucks.functions';
+import { googleStatusLabel } from '@/lib/google-places';
 
 const TruckMap = lazy(() => import('./truck-map'));
 export type Screen = 'now' | 'map' | 'today';
@@ -30,6 +33,14 @@ export function StatusBadge({ status, estimated = false }: { status: TruckStatus
 
 export function TruckCard({ entry }: { entry: TruckEntry }) {
   const { now, position } = useTruckLocation();
+  const prepareLiveStatus = useServerFn(prepareTruckLiveStatus);
+  const checkLiveStatus = useServerFn(getTruckLiveStatus);
+  const live = useMutation({ gcTime: 0, mutationFn: async () => {
+    if (!entry.googlePlaceId) return { data: null, error: 'No Google place matched.' };
+    await prepareLiveStatus();
+    return checkLiveStatus({ data: { placeId: entry.googlePlaceId } });
+  } });
+  const google = live.data?.data;
   const status = computeStatus(entry, now);
   const otherDay = Boolean(entry.date && entry.date !== now.date);
   const directions = directionsUrl(entry);
@@ -42,6 +53,19 @@ export function TruckCard({ entry }: { entry: TruckEntry }) {
       <div className="mt-3 flex gap-2 text-sm"><MapPin className="mt-0.5 size-4 shrink-0 text-muted-foreground" /><div><p>{entry.locationName ?? entry.address ?? 'Location not published'}</p>{entry.locationName && entry.address && <p className="mt-0.5 text-xs text-muted-foreground">{entry.address}</p>}{distance !== null && <p className="mt-1 text-xs text-primary">{distance.toFixed(1)} miles away</p>}</div></div>
       <div className="mt-3 flex items-center gap-2 text-sm font-medium"><Clock3 className="size-4 text-muted-foreground" />{otherDay ? `${formatTime(entry.openTime)} – ${formatTime(entry.closeTime)}` : !entry.date ? 'No schedule published for this day' : statusLine(entry, status)}</div>
       {entry.date && entry.openTime && entry.closeTime && <p className="mt-1 pl-6 text-xs text-muted-foreground">{entry.date === now.date ? 'Today' : entry.date} · {formatTime(entry.openTime)} – {formatTime(entry.closeTime)}</p>}
+      {entry.googlePlaceId && <div className="mt-4 rounded-md border border-border p-3">
+        <Button size="sm" variant="secondary" disabled={live.isPending} onClick={() => live.mutate()}>{live.isPending ? 'Checking live hours…' : 'Check live hours'}</Button>
+        {(live.data?.error || live.isError) && <p role="alert" className="mt-2 text-sm">{live.data?.error ?? 'Live hours could not be checked. Try again.'}</p>}
+        {google && <div className="mt-3 space-y-2 text-sm" aria-live="polite">
+          <p className="font-semibold">{googleStatusLabel(google)}</p>
+          <p className="text-xs text-muted-foreground">Google listing hours, not confirmation of today’s truck stop.</p>
+          {(google.currentOpeningHours?.weekdayDescriptions ?? google.regularOpeningHours?.weekdayDescriptions ?? []).map((hours, index) => <p key={index}>{hours}</p>)}
+          {google.formattedAddress && <p>{google.formattedAddress}</p>}
+          {google.googleMapsUri && <a href={google.googleMapsUri} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 underline">View on Google Maps<ExternalLink className="size-3" /></a>}
+          <p translate="no" className="whitespace-nowrap font-sans text-sm font-normal not-italic tracking-normal text-foreground">Google Maps</p>
+        </div>}
+        <p className="mt-2 text-xs text-muted-foreground"><Link to="/terms" className="underline">Terms</Link> · <Link to="/privacy" className="underline">Privacy</Link></p>
+      </div>}
       <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-3"><span className="max-w-full text-xs text-muted-foreground">{otherDay ? 'Published schedule for this date' : freshnessLine(entry)}</span><div className="flex gap-3">{source && <a href={source} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-muted-foreground underline underline-offset-4">Source<ExternalLink className="size-3" /></a>}{directions && <Button size="sm" variant="secondary" asChild><a href={directions} target="_blank" rel="noreferrer"><Navigation />Directions</a></Button>}</div></div>
     </div>
   </article>;

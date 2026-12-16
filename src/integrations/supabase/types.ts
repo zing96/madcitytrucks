@@ -117,6 +117,7 @@ export type Database = {
           created_at: string
           cuisine: string | null
           description: string | null
+          google_place_id: string | null
           id: string
           image_url: string | null
           last_verified: string
@@ -134,6 +135,7 @@ export type Database = {
           created_at?: string
           cuisine?: string | null
           description?: string | null
+          google_place_id?: string | null
           id?: string
           image_url?: string | null
           last_verified?: string
@@ -150,6 +152,7 @@ export type Database = {
           created_at?: string
           cuisine?: string | null
           description?: string | null
+          google_place_id?: string | null
           id?: string
           image_url?: string | null
           last_verified?: string

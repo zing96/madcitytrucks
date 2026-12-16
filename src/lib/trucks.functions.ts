@@ -2,11 +2,13 @@ import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import { z } from 'zod';
 import { validScheduleDate } from './truck-filters';
+import { placeIdSchema, type LiveStatusResult } from './google-places';
 
 import { madisonNow, type Confidence, type TruckEntry } from "./madison";
 
 type VendorRow = {
   id: string;
+  google_place_id: string | null;
   name: string;
   slug: string;
   cuisine: string | null;
@@ -55,6 +57,7 @@ function publicClient() {
 function entry(vendor: VendorRow, schedule: ScheduleRow | null): TruckEntry {
   return {
     vendorId: vendor.id,
+    googlePlaceId: vendor.google_place_id,
     slug: vendor.slug,
     name: vendor.name,
     cuisine: vendor.cuisine,
@@ -101,7 +104,7 @@ export const getTruckFeed = createServerFn({ method: "GET" }).inputValidator(z.o
       supabase
         .from("vendors")
         .select(
-          "id,name,slug,cuisine,description,website,image_url,source,source_url,last_verified",
+          "id,google_place_id,name,slug,cuisine,description,website,image_url,source,source_url,last_verified",
         )
         .eq("active", true)
         .order("name"),
@@ -154,3 +157,24 @@ export const getTruckFeed = createServerFn({ method: "GET" }).inputValidator(z.o
     return { today, all, refreshedAt, rosterRefreshedAt, madisonDate: date };
   },
 );
+
+// Only initialized by a user click; Start's CSRF middleware guards this POST.
+export const prepareTruckLiveStatus = createServerFn({ method: 'POST' }).handler(async () => {
+  const { googleBrowserSession } = await import('./google-places.server');
+  const session = await googleBrowserSession();
+  await session.update({ verified: true });
+  return { ready: true };
+});
+
+export const getTruckLiveStatus = createServerFn({ method: 'GET' })
+  .inputValidator(z.object({ placeId: placeIdSchema }).strict())
+  .handler(async ({ data }): Promise<LiveStatusResult> => {
+    const { hasGoogleBrowserSession, fetchGoogleLiveStatus } = await import('./google-places.server');
+    const { setResponseHeader } = await import('@tanstack/react-start/server');
+    setResponseHeader('Cache-Control', 'private, no-store');
+    if (!await hasGoogleBrowserSession()) return { data: null, error: 'A verified browser session is required. Allow cookies and try again.' };
+    // Not an arbitrary public Google proxy: only existing active vendor IDs qualify.
+    const vendor = await publicClient().from('vendors').select('id').eq('active', true).eq('google_place_id', data.placeId).maybeSingle();
+    if (vendor.error || !vendor.data) return { data: null, error: 'No matching active truck was found.' };
+    return fetchGoogleLiveStatus(data.placeId);
+  });

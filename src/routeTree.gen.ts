@@ -11,6 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as MapRouteImport } from './routes/map'
+import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as TermsRouteImport } from './routes/terms'
 import { Route as TodayRouteImport } from './routes/today'
 import { Route as ApiPublicIngestRouteImport } from './routes/api/public/ingest'
 
@@ -22,6 +24,16 @@ const IndexRoute = IndexRouteImport.update({
 const MapRoute = MapRouteImport.update({
   id: '/map',
   path: '/map',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const PrivacyRoute = PrivacyRouteImport.update({
+  id: '/privacy',
+  path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const TermsRoute = TermsRouteImport.update({
+  id: '/terms',
+  path: '/terms',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TodayRoute = TodayRouteImport.update({
@@ -38,12 +50,16 @@ const ApiPublicIngestRoute = ApiPublicIngestRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/map': typeof MapRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/today': typeof TodayRoute
   '/api/public/ingest': typeof ApiPublicIngestRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/map': typeof MapRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/today': typeof TodayRoute
   '/api/public/ingest': typeof ApiPublicIngestRoute
 }
@@ -51,20 +67,32 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/map': typeof MapRoute
+  '/privacy': typeof PrivacyRoute
+  '/terms': typeof TermsRoute
   '/today': typeof TodayRoute
   '/api/public/ingest': typeof ApiPublicIngestRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/map' | '/today' | '/api/public/ingest'
+  fullPaths:
+    '/' | '/map' | '/privacy' | '/terms' | '/today' | '/api/public/ingest'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/map' | '/today' | '/api/public/ingest'
-  id: '__root__' | '/' | '/map' | '/today' | '/api/public/ingest'
+  to: '/' | '/map' | '/privacy' | '/terms' | '/today' | '/api/public/ingest'
+  id:
+    | '__root__'
+    | '/'
+    | '/map'
+    | '/privacy'
+    | '/terms'
+    | '/today'
+    | '/api/public/ingest'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   MapRoute: typeof MapRoute
+  PrivacyRoute: typeof PrivacyRoute
+  TermsRoute: typeof TermsRoute
   TodayRoute: typeof TodayRoute
   ApiPublicIngestRoute: typeof ApiPublicIngestRoute
 }
@@ -83,6 +111,20 @@ declare module '@tanstack/react-router' {
       path: '/map'
       fullPath: '/map'
       preLoaderRoute: typeof MapRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/privacy': {
+      id: '/privacy'
+      path: '/privacy'
+      fullPath: '/privacy'
+      preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/terms': {
+      id: '/terms'
+      path: '/terms'
+      fullPath: '/terms'
+      preLoaderRoute: typeof TermsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/today': {
@@ -105,6 +147,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   MapRoute: MapRoute,
+  PrivacyRoute: PrivacyRoute,
+  TermsRoute: TermsRoute,
   TodayRoute: TodayRoute,
   ApiPublicIngestRoute: ApiPublicIngestRoute,
 }

@@ -1,0 +1,3 @@
+ALTER TABLE public.vendors ADD COLUMN IF NOT EXISTS google_place_id TEXT UNIQUE;
+DELETE FROM public.vendor_schedules WHERE source = 'Madison Food Trucks' OR source_url ILIKE '%madisonfoodtrucks.com%' OR source_url ILIKE '%streetfoodfinder.com%' OR vendor_id IN (SELECT id FROM public.vendors WHERE source = 'Madison Food Trucks' OR source_url ILIKE '%madisonfoodtrucks.com%' OR source_url ILIKE '%streetfoodfinder.com%');
+DELETE FROM public.vendors WHERE source = 'Madison Food Trucks' OR source_url ILIKE '%madisonfoodtrucks.com%' OR source_url ILIKE '%streetfoodfinder.com%';

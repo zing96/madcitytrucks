@@ -8,6 +8,7 @@ export type TruckStatus = "OPEN" | "OPENING_SOON" | "CLOSED" | "CLOSED_TODAY" | 
 
 export type TruckEntry = {
   vendorId: string;
+  googlePlaceId: string | null;
   slug: string;
   name: string;
   cuisine: string | null;

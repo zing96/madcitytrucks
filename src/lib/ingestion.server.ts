@@ -1,6 +1,7 @@
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
-import { CITY_ROSTER_URL, MADISON_TRUCKS_URL, parseMadisonTruckSchedules, parseCityRoster, vendorSlug, parseDatedEvents } from './ingestion';
+import { CITY_ROSTER_URL, parseCityRoster, vendorSlug, parseDatedEvents } from './ingestion';
 import { madisonNow } from './madison';
+import { findGooglePlaceId, googleApiKey } from './google-places.server';
 
 async function publicHtml(url: string) {
   const response = await fetch(url, { signal: AbortSignal.timeout(12_000), headers: { 'User-Agent': 'MadisonFoodTrucks/1.0 (public schedule aggregation)' } });
@@ -25,24 +26,6 @@ export async function runIngestion() {
     vendors = names.length;
   } catch (error) { errors.push(`City roster: ${error instanceof Error ? error.message : 'Import failed'}`); }
 
-  try {
-    const stops = parseMadisonTruckSchedules(await publicHtml(MADISON_TRUCKS_URL));
-    const uniqueVendors = [...new Map(stops.map(stop => [stop.slug, stop])).values()];
-    if (uniqueVendors.length) {
-      const imported = await supabaseAdmin.from('vendors').upsert(uniqueVendors.map(stop => ({ name: stop.name, slug: stop.slug, cuisine: stop.cuisine, source: 'Madison Food Trucks', source_url: stop.memberUrl, last_verified: stamp })), { onConflict: 'slug' }).select('id,slug');
-      if (imported.error) throw imported.error;
-      const ids = new Map(imported.data.map(vendor => [vendor.slug, vendor.id]));
-      const saved = await supabaseAdmin.from('vendor_schedules').upsert(stops.map(stop => {
-        const vendorId = ids.get(stop.slug);
-        if (!vendorId) throw new Error('Imported vendor missing');
-        return { vendor_id: vendorId, date: stop.date, open_time: stop.openTime, close_time: stop.closeTime, location_name: stop.locationName, address: stop.address, latitude: stop.latitude, longitude: stop.longitude, source: 'Madison Food Trucks', source_url: MADISON_TRUCKS_URL, confidence: 'PUBLISHED' as const, retrieved_at: stamp };
-      }), { onConflict: 'vendor_id,date,open_time,location_name' });
-      if (saved.error) throw saved.error;
-      vendors += uniqueVendors.length;
-      schedules += stops.length;
-    }
-  } catch (error) { errors.push(`Madison Food Trucks: ${error instanceof Error ? error.message : 'Import failed'}`); }
-
   // Fixed, verified official sources; new adapters can be added independently.
   const sources = [{ slug: 'curd-girl', url: 'https://www.curdgirl.com/', cuisine: 'Cheese curds' }];
   for (const source of sources) {
@@ -64,6 +47,27 @@ export async function runIngestion() {
         schedules++;
       }
     } catch (error) { errors.push(`${source.slug}: ${error instanceof Error ? error.message : 'Import failed'}`); }
+  }
+  // Bounded, sequential matching; only IDs are persisted, never Google content.
+  if (googleApiKey()) {
+    try {
+      let cursor: string | null = null;
+      // At most 100 lookups per explicitly invoked ingestion, 10 rows per page.
+      for (let batch = 0; batch < 10; batch++) {
+        let query = supabaseAdmin.from('vendors').select('id,name').eq('active', true).is('google_place_id', null).order('id').limit(10);
+        if (cursor) query = query.gt('id', cursor);
+        const pending = await query;
+        if (pending.error) throw pending.error;
+        if (!pending.data.length) break;
+        for (const vendor of pending.data) {
+          cursor = vendor.id;
+          const placeId = await findGooglePlaceId(vendor.name);
+          if (!placeId) continue;
+          const saved = await supabaseAdmin.from('vendors').update({ google_place_id: placeId }).eq('id', vendor.id).is('google_place_id', null);
+          if (saved.error && saved.error.code !== '23505') throw saved.error;
+        }
+      }
+    } catch (error) { errors.push(`Google place matching: ${error instanceof Error ? error.message : 'Matching failed'}`); }
   }
   const status = errors.length ? (vendors || schedules ? 'PARTIAL' : 'FAILED') : 'SUCCESS';
   const finished = await supabaseAdmin.from('ingestion_runs').update({ status, vendors_upserted: vendors, schedules_upserted: schedules, error_message: errors.length ? errors.join('; ').slice(0, 2000) : null, finished_at: new Date().toISOString() }).eq('id', run.id);
